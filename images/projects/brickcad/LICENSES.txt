@@ -4,6 +4,11 @@ What this website carries that brickcad did not write.
 Part shapes: LDraw.org Parts Library, CC BY 4.0 and CCAL 2.0 (https://www.ldraw.org/legal-info), turned into triangle
 meshes by scripts/site_models.py. The models were designed by agents with brickcad.
 
+==== The five places (video/, seq/, img/) ====
+Streets, building outlines and heights: © OpenStreetMap contributors, Open Database License
+(https://www.openstreetmap.org/copyright); NYC Open Data; USGS 3DEP lidar of Alameda County. Signs, screens and names of
+buildings and businesses in the pictures belong to their owners.
+
 ==== three.js (vendor/three.module.min.js) ====
 The MIT License
 
@@ -27,8 +32,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-==== Nunito (fonts/nunito-*.woff2, cut down to the characters used here) ====
-Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)
+==== Inter (fonts/inter.woff2, the Latin characters) ====
+Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)
 SIL Open Font License 1.1, below.
 
 ==== JetBrains Mono (fonts/jetbrains-mono*.woff2, cut down to the characters used here) ====

@@ -4,8 +4,8 @@ const HERE = new URL('.', import.meta.url).href;   // the page may live at anoth
 const $ = (s, at = document) => at.querySelector(s), $$ = (s, at = document) => [...at.querySelectorAll(s)];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const narrow = () => innerWidth <= 760;
 const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const num = (n) => n.toLocaleString('en-US');
 const REPO = 'https://github.com/yuezhouhu/brickcad';
 const files = new Map();
 const model = (name) => { if (!files.has(name)) files.set(name, loadModel(`${HERE}models/${name}.bin`).catch((e) => { files.delete(name); throw e; })); return files.get(name); };
@@ -18,23 +18,160 @@ for (const b of $$('[data-copy]')) b.addEventListener('click', async () => {
   setTimeout(() => { b.textContent = 'Copy'; }, 1800);
 });
 
-// ---------------------------------------------------------------- films: fetched and played only while they are on the screen
-function film(v, name, small) {
-  if (narrow()) v.poster = v.dataset.small;
-  near(v, () => {
-    const at = narrow() && small ? small : name;
-    v.append(el('source', { src: `${HERE}video/${at}.av1.mp4`, type: 'video/mp4; codecs="av01.0.12M.10"' }), el('source', { src: `${HERE}video/${at}.mp4`, type: 'video/mp4' }));
-    v.load();
-    new IntersectionObserver((r) => { const on = r[r.length - 1].isIntersecting; if (on && !v.dataset.held) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.05 }).observe(v);
-  }, '300px');
+// ---------------------------------------------------------------- films: fetched when near, played only while they can be seen
+const tall = () => innerWidth / innerHeight <= 1.05;
+const SMALL = innerWidth * Math.min(devicePixelRatio, 2) <= 1100;       // a phone: smaller films, fewer and smaller pictures
+const sources = (name) => { const at = SMALL ? `${name}-small` : name;
+  return [el('source', { src: `${HERE}video/${at}.av1.mp4`, type: 'video/mp4; codecs="av01.0.09M.10"' }), el('source', { src: `${HERE}video/${at}.mp4`, type: 'video/mp4' })]; };
+function film(v) {
+  const f = { v, on: false, set(on) { if (on === f.on) return; f.on = on; if (on && !calm && !f.held) v.play().catch(() => {}); else v.pause(); } };
+  near(v, () => { v.append(...sources(v.dataset.film)); v.load(); if (f.on && !calm) v.play().catch(() => {}); }, '900px');
+  new IntersectionObserver((r) => f.set(r[r.length - 1].isIntersecting), { threshold: 0.15 }).observe(v); return f;
 }
-const stop = $('#filmstop');
-if (calm) { $('#film').dataset.held = '1'; $('#town').dataset.held = '1'; stop.textContent = 'Play'; }
-stop.addEventListener('click', () => {
-  const v = $('#film');
-  if (v.paused) { delete v.dataset.held; v.play(); stop.textContent = 'Pause'; } else { v.dataset.held = '1'; v.pause(); stop.textContent = 'Play'; }
-});
-film($('#film'), 'hero', 'hero-small'); film($('#town'), 'seaside', 'seaside-small');
+const loops = Object.fromEntries($$('video[data-film]').map((v) => [v.dataset.film, film(v)]));
+
+// ---------------------------------------------------------------- pictures that follow the hand: every few first, then the ones between
+class Pictures {
+  constructor(canvas, name, n, place) { Object.assign(this, { canvas, name, n, place, at: 0, got: new Array(n), x: canvas.getContext('2d') }); addEventListener('resize', () => this.draw()); }
+  async fetch(i, priority = 'low') { if (this.got[i]) return; const im = new Image(); im.fetchPriority = priority; im.src = `${HERE}seq/${this.name}/${String(i).padStart(3, '0')}.webp`; try { await im.decode(); this.got[i] = im; if (Math.abs(i - this.at) < 9) this.draw(); } catch { /* the neighbours stand in */ } }
+  async load(first = []) {
+    const order = [...first]; for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < this.n; i += step) if (!order.includes(i)) order.push(i);
+    const next = async () => { for (let i; (i = order.shift()) !== undefined;) await this.fetch(i); };
+    await Promise.all([next(), next(), next(), next(), next(), next()]);
+  }
+  show(f) { const at = clamp(f) * (this.n - 1); if (Math.round(at) !== Math.round(this.at)) { this.at = at; this.draw(); } else this.at = at; }
+  size() { const c = this.canvas, q = Math.min(devicePixelRatio, 2), W = Math.round(c.clientWidth * q), H = Math.round(c.clientHeight * q); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; } return [W, H]; }
+  nearest() { const k = Math.round(this.at); for (let d = 0; d < this.n; d++) { const im = this.got[k - d] || this.got[k + d]; if (im) return im; } return null; }
+  draw() {
+    const im = this.nearest(); if (!im) return;
+    const [W, H] = this.size(), iw = im.width, ih = im.height, x = this.x;
+    if (W / H > 1.1) { const s = Math.max(W / iw, H / ih); x.drawImage(im, (W - iw * s) / 2, (H - ih * s) / 2, iw * s, ih * s); return; }
+    const { zoom, fx } = this.place(this.at / (this.n - 1)), s = W / iw * zoom, h = ih * s, y = H - h, left = clamp(fx * iw * s - W / 2, 0, iw * s - W) / s;      // on a tall screen the picture stands at the foot and its sky goes on above
+    const t = this.sky ||= el('canvas', { width: 6, height: 1 }); t.getContext('2d').drawImage(im, left, 0, W / s, 6, 0, 0, 6, 1); x.drawImage(t, 0, 0, W, y + 2); x.drawImage(im, left, 0, W / s, ih, 0, y, W, h);
+  }
+}
+const mix = (a, b, t) => a + (b - a) * clamp(t);
+const follow = (pics, want) => { let on = false; const go = () => { const gap = want.f - pics.f; if (Math.abs(gap) < 5e-4) { pics.f = want.f; on = false; } else { pics.f += calm ? gap : gap * 0.2; requestAnimationFrame(go); } pics.show(pics.f); want.moved?.(pics.f); }; pics.f = 0; return () => { if (!on) { on = true; requestAnimationFrame(go); } }; };
+
+// ---------------------------------------------------------------- the cover: one shot, rendered twice, for wide windows and for tall ones. The letters' bricks fly into the campus, the camera follows, and it gets light.
+const cover = $('#top'), stage0 = $('.cover-stage'), says = $('#cover-says'), capt = $('#cover-cap'), fin = $('#cover-end'), still = $('.cover-still'), top0 = $('.cover-top');
+class Shot extends Pictures {
+  draw() {                                             // the picture fills the window; where it is cut, the letters' side stays
+    const [W, H] = this.size(), im = this.nearest(), big = this.at < 0.5 && still.complete && still.naturalWidth === this.big ? still : im; if (!im) return;
+    const { x, y, w, h } = this.box(W, H); this.x.drawImage(big, x, y, w, h);
+  }
+  box(W, H, at = this.at) {                            // a window between the two shapes: first the letters keep clear of the links, then the tower is in the middle
+    const [iw, ih] = this.of, k = Math.max(W / iw, H / ih), w = iw * k, h = ih * k, t = clamp(at / this.n / 0.87 - 0.15), q = W / this.canvas.clientWidth;
+    if (this.name === 'cover') return { x: clamp(0.78 * W - 0.715 * w, W - w, 0) * t, y: (H - h) * 0.45, w, h };
+    const top = clamp(Math.max(76, H / q * 0.1) * q - 0.178 * h, H - h, 0); return { x: (W - w) / 2, y: top + ((H - h) * 0.45 - top) * t, w, h };
+  }
+}
+const shots = { wide: Object.assign(new Shot($('#cover'), 'cover', 121), { of: [1920, 1080], big: 2880 }), tall: Object.assign(new Shot($('#cover'), 'cover-tall', 73), { of: [900, 1800], big: 1080 }) };
+let shot0 = null; const way0 = { f: 0 };
+const fade = (e, o, y) => { e.style.opacity = o.toFixed(3); e.style.visibility = o < 0.01 ? 'hidden' : 'visible'; e.style.transform = y ? `translateY(${y.toFixed(1)}px)` : ''; };
+function words(f) {
+  const out = clamp((f - 0.015) / 0.1), come = clamp((f - 0.84) / 0.11);
+  fade(says, 1 - out, -26 * out); fade(capt, 1 - out, 0); fade(fin, come, 26 * (1 - come)); top0.classList.toggle('day', f > 0.56);
+}
+const drive = { pics: null, show(f) { shot0?.show(f); } }, wake0 = follow(drive, Object.assign(way0, { moved: words }));
+function lay() {                                        // which of the two shots, and where its picture lies: the words stand by it
+  const s = tall() ? shots.tall : shots.wide; for (const q of Object.values(shots)) if (q !== s) q.draw = () => {}; delete s.draw;
+  if (s !== shot0) { shot0 = s; s.at = drive.f * (s.n - 1); if (begun) s.load(); }
+  const b = s.box(stage0.clientWidth, stage0.clientHeight, 0); still.style.objectPosition = `${b.x.toFixed(1)}px ${b.y.toFixed(1)}px`; for (const k of 'xywh') stage0.style.setProperty(`--${k}`, `${b[k].toFixed(1)}px`); s.draw();
+}
+const read0 = () => { const r = cover.getBoundingClientRect(), f = clamp(-r.top / (r.height - innerHeight)); way0.f = calm ? +(f > 0.5) : clamp(f / 0.94); $('#bar').classList.toggle('on', r.bottom < 60); $('#toc').classList.toggle('on', r.bottom < innerHeight * 0.4 && $('footer').getBoundingClientRect().top > innerHeight * 0.75); };
+let begun = false, opening = false;
+lay(); addEventListener('resize', lay); words(0);
+(async () => {                                          // the first thing seen: the bricks come out of the campus and spell the name. If they are slow to arrive, the finished picture stands instead
+  const n = shot0.n - 1, from = 0.27, last = Math.round(from * n), ready = () => { let k = 0; for (let i = 0; i <= last; i += 2) k += !!shot0.got[i]; return k >= last / 2 - 1; };
+  const put = () => { $('#cover').classList.add('on'); }, rest = () => { begun = true; shot0.load(); };
+  read0();
+  if (calm || scrollY > 40) { await still.decode().catch(() => {}); still.classList.add('on'); await Promise.all([shot0.fetch(Math.round(way0.f * n), 'high')]); drive.f = way0.f; shot0.at = way0.f * n; shot0.draw(); words(way0.f); put(); rest(); return; }
+  const t0 = performance.now(), get = []; get.push(shot0.fetch(last, 'high')); for (let i = last - 2; i >= 0; i -= 2) get.push(shot0.fetch(i, 'high')); for (let i = last - 1; i >= 0; i -= 2) get.push(shot0.fetch(i, 'auto'));
+  const slow = new Promise((r) => setTimeout(r, 1700));
+  shot0.at = last; await Promise.race([Promise.all(get), slow]);
+  if (!ready() || scrollY > 40) { shot0.at = way0.f * n; still.classList.add('on'); await still.decode().catch(() => {}); await shot0.fetch(0); shot0.draw(); put(); rest(); wake0(); return; }
+  shot0.draw(); put(); opening = true; const t1 = performance.now();
+  (function go(t) {
+    if (!opening) return; const u = clamp((t - t1) / 2300), e = 1 - (1 - u) ** 2.2; shot0.show(from * (1 - e));
+    if (u < 1) requestAnimationFrame(go); else { opening = false; still.decode().then(() => shot0.draw()).catch(() => {}); wake0(); }
+  }(t1));
+  rest();
+})();
+addEventListener('scroll', () => { read0(); if (opening && scrollY > 4) { opening = false; drive.f = shot0.at / (shot0.n - 1); } if (!opening) wake0(); }, { passive: true });
+
+// ---------------------------------------------------------------- where you are: a stud for every section
+const parts = $$('[data-toc]'), toc = $('#toc');
+toc.append(...parts.map((s) => el('a', { href: `#${s.id}` }, el('i'), el('span', { textContent: s.dataset.toc }))));
+const here = () => { let k = 0; parts.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * 0.45) k = i; }); [...toc.children].forEach((a, i) => { a.classList.toggle('on', i === k); if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }); };
+addEventListener('scroll', here, { passive: true }); here();
+
+// ---------------------------------------------------------------- from one tool call to 2,658,209 pieces. counts.json: how many had landed at each picture
+const rise = $('#rise-box'), arts = $$('article', rise);
+const CALLS = [[['add_part', '("3958", "Green")', 'p1 placed'], ['attach', '("3031", onto="p1")', 'p2, 16 joints'], ['attach', '("3003", onto="p2")', 'p3, 4 joints'], ['attach', '("3003", onto="p3")', 'p4, 4 joints'], ['attach', '("3003", onto="p4")', 'p5, 4 joints']],
+  [['attach', '("4150p03", onto="p8")', 'p10, 2 joints'], ['add_part', '("3003", at=[0, -170, 0])', ''], ['', 'COLLISION with p8, p9: 4 LDU deep', null], ['undo', '()', 'removed p11'], ['attach', '("3003", onto="p8..p9")', 'p11, 4 joints']]];
+// at: the second of the film at which each brick lands
+const calls = [['#rise-calls', [0, 0.95, 1.6, 2.1, 2.45]], ['#rise-calls2', [0, 4.75, 5.2, 6.05, 6.5]]].map(([id, at], i) => { const rows = CALLS[i].map(([f, a, r]) => { const s = el('span', {}, f ? el('div', {}, el('b', { textContent: f }), a) : el('em', { textContent: a })); if (r) s.append(el('i', { textContent: r })); return s; }); $(id).append(...rows); return { rows, at }; });
+near(rise, async () => {
+  const pics = new Pictures($('#rise'), SMALL ? 'rise-small' : 'rise', SMALL ? 75 : 150, (f) => f < 0.318 ? { zoom: 1.9, fx: 0.71 } : { zoom: mix(1.7, 1.12, (f - 0.5) / 0.3), fx: mix(0.5, 0.54, (f - 0.5) / 0.3) });
+  const counts = await (await fetch(`${HERE}seq/counts.json`)).json(), tallies = $$('.tally b', rise), want = { f: 0, moved: (f) => tallies.forEach((t) => { t.textContent = num(counts[Math.round(f * 149)]); }) }, wake = follow(pics, want);
+  const read = () => {
+    const r = rise.getBoundingClientRect(), f = clamp(-r.top / (r.height - innerHeight));
+    want.f = clamp(f / 0.9); wake();
+    let on = 0; arts.forEach((a, i) => { if (f >= +a.dataset.from) on = i; }); arts.forEach((a, i) => { a.classList.toggle('on', i === on); a.classList.toggle('gone', i < on); });
+    for (const { rows, at } of calls) rows.forEach((s, i) => { s.style.visibility = f >= at[i] * 0.0285 - 0.004 ? '' : 'hidden'; });
+  };
+  addEventListener('scroll', read, { passive: true }); addEventListener('resize', read); read(); want.moved(0); pics.load();
+}, '1500px');
+arts[0].classList.add('on');
+
+// ---------------------------------------------------------------- Wheeler Hall: its floors, pulled apart by hand
+near($('#lift'), () => {
+  const r = $('#lift-range'), c = $('#lift'), pics = new Pictures(c, SMALL ? 'lift-small' : 'lift', SMALL ? 23 : 45, () => ({ zoom: 1, fx: 0.5 })), want = { f: 0 }, wake = follow(pics, want); let held = false, from = null;
+  const to = (f) => { want.f = +(r.value = clamp(f)); wake(); };
+  r.addEventListener('input', () => { held = true; want.f = +r.value; wake(); });
+  c.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; held = true; from = [e.clientY, want.f]; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', (e) => { if (from) to(from[1] + (from[0] - e.clientY) / innerHeight * 1.6); });
+  for (const e of ['pointerup', 'pointercancel']) c.addEventListener(e, () => { from = null; });
+  pics.load();
+  const once = new IntersectionObserver((x) => { if (!x.some((y) => y.isIntersecting)) return; once.disconnect(); if (calm) return; const t0 = performance.now(); (function go(t) { if (held) return; const u = clamp((t - t0 - 250) / 2600); to(u * u * (3 - 2 * u) * 0.8); if (u < 1) requestAnimationFrame(go); }(t0)); }, { threshold: 0.6 }); once.observe(c);
+}, '1200px');
+
+// ---------------------------------------------------------------- Times Square, from noon to night: one camera, 31 pictures, each fading into the next
+near($('#hours'), () => {
+  const c = $('#hours'), r = $('#hour'), x = c.getContext('2d'), pics = new Pictures(c, SMALL ? 'hours-small' : 'hours', 31), f = loops['times-square'], want = { f: 1 };
+  pics.draw = () => { const k = Math.floor(pics.at), a = pics.got[k] || pics.got.find(Boolean), b = pics.got[k + 1]; if (!a) return; x.globalAlpha = 1; x.drawImage(a, 0, 0, 1600, 900); if (b && a !== b) { x.globalAlpha = pics.at - k; x.drawImage(b, 0, 0, 1600, 900); } };
+  pics.show = (v) => { pics.at = clamp(v) * 30; pics.draw(); };
+  const wake = follow(pics, want); pics.f = 1;
+  r.addEventListener('input', () => { want.f = +r.value; if (!f.held) { f.held = true; c.classList.add('on'); f.v.pause(); } wake(); });
+  const set = f.set; f.set = (on) => { if (!on && f.held) { f.held = false; c.classList.remove('on'); r.value = want.f = pics.f = 1; } set(on); };
+  pics.load();
+}, '300px');
+
+// ---------------------------------------------------------------- the cinema: five films, with sound
+const FILMS = [['berkeley', 'UC Berkeley', '2:11'], ['times-square', 'Times Square', '1:38'], ['dumbo', 'DUMBO, Brooklyn', '1:20'], ['high-line', 'The High Line', '1:38'], ['cinema-paradiso', 'Cinema Paradiso', '1:34']];
+const PRINTS = [`${HERE}films/`, 'https://yuezhouhu.github.io/images/projects/brickcad/films/'];        // the whole films are kept with the website, not with the code
+const cinema = $('#cinema'), feature = $('#feature'), house = $('.house'), fplay = $('#f-play'), fat = $('#f-at');
+let showing = null;
+// what the screen shows lights the house
+const glare = $('.house-light canvas').getContext('2d');
+const shine = (from, all) => { glare.globalAlpha = all ? 1 : 0.3; glare.drawImage(from, 0, 0, 6, 4); };
+setInterval(() => { if (!feature.paused && feature.readyState > 1) shine(feature); }, 60);
+for (const [id, name, long] of FILMS) { const b = el('button', { className: 'ticket', type: 'button' }, name, el('span', { textContent: long })); b.dataset.id = id; b.addEventListener('click', () => watch(id)); $('#bill').append(b); }
+function put(id) { if (showing === id) return; showing = id; feature.poster = `${HERE}img/${id}-still.webp`; const pic = new Image(); pic.onload = () => { if (feature.paused) shine(pic, true); }; pic.src = feature.poster; feature.replaceChildren(...PRINTS.flatMap((at) => [el('source', { src: `${at}${id}.av1.mp4`, type: 'video/mp4; codecs="av01.0.09M.10"' }), el('source', { src: `${at}${id}.mp4`, type: 'video/mp4' })])); feature.load(); fat.value = 0; $$('.ticket').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === id)); }
+function enter(id) { put(id); if (!cinema.open) { cinema.showModal(); document.documentElement.style.overflow = 'hidden'; } }
+function watch(id) { enter(id); feature.play().catch(() => {}); fplay.focus(); }
+for (const b of $$('[data-watch]')) b.addEventListener('click', () => watch(b.dataset.watch));
+const flip = () => { if (feature.paused) feature.play().catch(() => {}); else feature.pause(); };
+for (const b of [$('#house-play'), fplay, feature]) b.addEventListener('click', flip);
+for (const e of ['play', 'pause', 'ended']) feature.addEventListener(e, () => { house.classList.toggle('playing', !feature.paused); fplay.textContent = feature.paused ? 'Play' : 'Pause'; });
+feature.addEventListener('timeupdate', () => { if (feature.duration) fat.value = feature.currentTime / feature.duration; });
+fat.addEventListener('input', () => { if (feature.duration) feature.currentTime = fat.value * feature.duration; });
+$('#f-full').addEventListener('click', () => { const go = feature.requestFullscreen || feature.webkitEnterFullscreen; feature.controls = true; go?.call(feature); feature.play().catch(() => {}); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) feature.controls = false; });
+$('#c-close').addEventListener('click', () => cinema.close());
+cinema.addEventListener('close', () => { feature.pause(); document.documentElement.style.overflow = ''; if (location.hash === '#films') history.replaceState(null, '', location.pathname); });
+const films = () => { if (location.hash === '#films') enter('berkeley'); }; addEventListener('hashchange', films); films();
 
 // ---------------------------------------------------------------- a handle to turn: calls back with the degrees it was turned by
 function crank(box, turned) {
@@ -61,37 +198,23 @@ function turn(m, d, per, limits) {
   return (m.q - was) / per * 360;
 }
 
-// ---------------------------------------------------------------- the windmill: built by scrolling, then turned by hand
-const build = $('#build');
-near(build, async () => {
-  const arts = $$('article', build), count = $('#count'), canvas = $('#build-canvas');
-  let m, to = 0, shown = -1, yaw = 0;
+// ---------------------------------------------------------------- the windmill: goes together when it is first seen, then is turned by hand
+near($('#mill'), async () => {
+  let m, wait = true;
   const handle = crank($('#build-crank'), (d) => { if (!m || m.built < 1) return d; const went = turn(m, d, 120); s.touch(); return went; });
-  const s = new Stage(canvas, {
-    yaw: 28, pitch: 12, room: 1.06,
-    onResize(st, w, h) { const slim = w <= 760; Object.assign(st.o, slim ? { dx: 0, dy: 0.2, wide: 0.92, tall: 0.5 } : { dx: 0.21, dy: 0.02, wide: 0.52, tall: 0.86 }); },
+  const s = new Stage($('#build-canvas'), {
+    yaw: 28, pitch: 12, room: 1.06, dy: 0.02,
+    onResize(st, w, h) { const r = $('#mill').getBoundingClientRect(), q = $('.ask').getBoundingClientRect(); st.o.wide = r.width / w; st.o.tall = r.height / h; st.o.dx = (r.left + r.width / 2 - q.left) / w - 0.5; st.o.dy = (r.top + r.height / 2 - q.top) / h - 0.5; },
     onFrame(dt) {
-      let moving = false;
-      const gap = to - m.built;
-      if (Math.abs(gap) > 1e-4) {
-        m.built = calm || Math.abs(gap) < 0.002 ? to : m.built + gap * Math.min(1, dt * 7); m.place(); moving = true;
-        const n = m.at.reduce((c, _, u) => c + (m.till[u] <= m.built + 1e-6), 0); if (n !== shown) count.textContent = shown = n;
-        const y = m.built * 360; s.yaw += y - yaw; yaw = y;
-      } else if (m.built === 1 && !handle.held && !calm) { const d = dt * 40; turn(m, d, 120); handle.follow(d); moving = true; }
-      return moving;
+      if (wait) return false;
+      if (m.built < 1) { m.built = calm ? 1 : Math.min(1, m.built + dt / 7); m.place(); s.yaw += dt * 360 / 7 * !calm; return true; }
+      if (handle.held || calm) return false;
+      const d = dt * 40; turn(m, d, 120); handle.follow(d); return true;
     },
   });
-  const read = () => {
-    const r = build.getBoundingClientRect(), f = clamp(-r.top / (r.height - innerHeight));
-    to = clamp((f - 0.03) / 0.83);
-    let on = 0; arts.forEach((a, i) => { if (f >= +a.dataset.from) on = i; });
-    arts.forEach((a, i) => { a.classList.toggle('on', i === on); a.classList.toggle('gone', i < on); });
-    s.wake();
-  };
-  addEventListener('scroll', read, { passive: true }); addEventListener('resize', read);
-  m = await model('windmill'); m.built = 0; m.place(); read(); s.setModel(m); $('#build-crank').classList.add('nudge');
-}, '1200px');
-$('#build article').classList.add('on');
+  m = await model('windmill'); m.built = 0; m.place(); s.setModel(m); $('#build-crank').classList.add('nudge');
+  const o = new IntersectionObserver((r) => { if (r.some((x) => x.isIntersecting)) { o.disconnect(); wait = false; s.touch(); } }, { threshold: 0.45 }); o.observe($('#build-canvas'));
+}, '900px');
 
 // ---------------------------------------------------------------- the wall
 const WALL = [
@@ -116,7 +239,6 @@ const WALL = [
   { id: 'cabin', name: 'Winter cabin', paper: '#bcd9ee', parts: 1081, run: 'wintercabin-BK1opus', time: '43 minutes', cost: '$8.05',
     ask: 'A log cabin on a snowy hillside: a stone chimney, snow on the roof, warm light in the windows. Pines with snow on them, a frozen pond with a skater, a snowman, a sledge and a stack of firewood. The roof comes off.', yaw: 30, pitch: 16 },
 ];
-const num = (n) => n.toLocaleString('en-US');
 for (const w of WALL) {
   const b = el('button', { className: `tile ${w.size || ''}`, type: 'button' },
     el('img', { src: `${HERE}img/${w.id}.webp`, loading: 'lazy', alt: '' }),
@@ -288,7 +410,7 @@ const QA = [
   has no wheels on an axle tube: it rides on nothing there
   - an axle 6 (3706) goes through each of its two tubes
   and a train wheel 55423 on each end, as the motor comes.",
- "clear_for_studs": 400.0, "runs_into": [], …}`, 'The train at the top of this page. It does get round. It also gets told that its motor is missing a set of wheels.'],
+ "clear_for_studs": 400.0, "runs_into": [], …}`, 'The freight train from the Trains theme. It does get round. It also gets told that its motor is missing a set of wheels.'],
   ['Will it hold together?', 'sturdiness()', `{"grade": "holds",
  "summary": "it stands and takes a light touch; …
    a poke tips it over: 0.94 N at its top;
@@ -317,8 +439,7 @@ tabs([...ask.children], (b) => {
   answer.replaceChildren(pre, el('p', { textContent: say }));
 });
 ask.children[0].click();
-$('.tools-more').onclick = () => $('#tools').classList.add('all');
-near($('#tools'), async () => {
+let told120 = false; $('#tools-box').addEventListener('toggle', async () => { if (told120) return; told120 = true;
   const says = $('#tool-says'), list = await (await fetch(`${HERE}tools.json`)).json();
   const tell = ([n, d]) => says.replaceChildren(el('b', { textContent: n }), ` ${d}`);
   $('#tools').append(...list.map((t) => { const b = el('button', { type: 'button', textContent: t[0] }); for (const e of ['pointerenter', 'focus', 'click']) b.addEventListener(e, () => tell(t)); return el('li', {}, b); }));

@@ -5,14 +5,14 @@ permalink: /projects/
 author_profile: true
 feature_row:
   - image_path: projects/brickcad/thumbnail.jpg
-    alt: "LEGO models designed by agents, with a train running round them"
+    alt: "The word brickcad in yellow LEGO bricks, in front of the UC Berkeley campus built in LEGO bricks"
     title: "brickcad"
     excerpt: |
       **Yuezhou Hu**
 
-      A LEGO CAD made for agents. Claude Code or Codex picks real parts, joins them the way they really join, turns the
-      crank to see that it works, and hands back the model, step-by-step instructions and a parts list. Eight skills,
-      distilled from 2,710 official sets, teach it how LEGO builds each theme.
+      An open-source CAD for LEGO models that AI agents can work in. Describe what you want, and an agent designs it from
+      real parts, checks that it holds together, and gives you the instructions to build it. Agents have used it to build
+      the UC Berkeley campus, Times Square and three more places, 4,022,014 pieces in all.
 
       [[Code]](https://github.com/yuezhouhu/brickcad)
     url: "/projects/brickcad/"
