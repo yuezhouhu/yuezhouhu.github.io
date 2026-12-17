@@ -218,25 +218,25 @@ near($('#mill'), async () => {
 
 // ---------------------------------------------------------------- the wall
 const WALL = [
-  { id: 'cars', model: 'supercar', name: 'Supercars', title: 'Ember GT', size: 'w', paper: '#8fc7e8', parts: 192, run: 'trial-speed-champions-CF1opus', time: '27 minutes', cost: '$12.26', sub: '192 and 230 parts',
+  { id: 'cars', model: 'supercar', name: 'Supercars', title: 'Ember GT', size: 'w', paper: '#8fc7e8', parts: 192, time: '27 minutes', cost: '$12.26', sub: '192 and 230 parts',
     ask: 'Build a sports car in the style of Speed Champions. Design it yourself, don’t copy a real one. One minifigure at the wheel.', yaw: -34, pitch: 12 },
-  { id: 'bookshop', name: 'Corner bookshop', size: 'h', paper: '#f5a58d', parts: 2437, run: 'trial-modular-buildings-CF1opus', time: '61 minutes', cost: '$12.43',
+  { id: 'bookshop', name: 'Corner bookshop', size: 'h', paper: '#f5a58d', parts: 2437, time: '61 minutes', cost: '$12.43',
     ask: 'Build a corner bookshop in the style of the modular buildings: a standard 32 × 32 base, three floors, every floor furnished. The floors lift off, and it lines up with the other buildings in the street.', note: ' It was saved without building steps; these are brickcad’s own.', yaw: 32, pitch: 12 },
-  { id: 'rover', name: 'Off-roader', paper: '#f9cf57', parts: 262, run: 'trial-technic-CF1opus', time: '59 minutes', cost: '$12.77',
+  { id: 'rover', name: 'Off-roader', paper: '#f9cf57', parts: 262, time: '59 minutes', cost: '$12.77',
     ask: 'Build a Technic off-roader: front wheels that steer from a knob on the roof or a steering wheel, suspension on all four, and rear wheels that drive an engine whose piston moves.', yaw: -38, pitch: 14 },
-  { id: 'fighter', name: 'VX-7 Peregrine', paper: '#22355a', ink: '#f5efe1', parts: 151, run: 'trial-star-wars-CF1opus', time: '34 minutes', cost: '$7.45',
+  { id: 'fighter', name: 'VX-7 Peregrine', paper: '#22355a', ink: '#f5efe1', parts: 151, time: '34 minutes', cost: '$7.45',
     ask: 'Build a space fighter at minifigure scale. Design it yourself, don’t copy a ship from the films. The cockpit seats one minifigure. Make a display stand for it.', yaw: 38, pitch: 14 },
-  { id: 'treehouse', name: 'Tree house', size: 'w h', paper: '#ffcf8a', parts: 1654, run: 'treehouse-BM1opus', time: '116 minutes', cost: '$14.19',
+  { id: 'treehouse', name: 'Tree house', size: 'w h', paper: '#ffcf8a', parts: 1654, time: '116 minutes', cost: '$14.19',
     ask: 'A tree house for the shelf: a thick, bent trunk with its roots over the ground and a crown in several greens. Two or three small huts at different heights with a rope bridge and stairs between them. One roof comes off to show a bed, a bookshelf and a table. A swing, a ladder, flowers, a small pond, and three or four minifigures.', yaw: 28, pitch: 11 },
-  { id: 'bouquet', name: 'Bouquet', size: 'h', paper: '#c9b8ea', parts: 352, run: 'trial-botanicals-CF1opus', time: '39 minutes', cost: '$12.28',
+  { id: 'bouquet', name: 'Bouquet', size: 'h', paper: '#c9b8ea', parts: 352, time: '39 minutes', cost: '$12.28',
     ask: 'Build a bunch of flowers: a few roses, one sunflower and some small ones, in a vase. It has to stand up by itself.', yaw: 10, pitch: 10 },
-  { id: 'pagoda', name: 'Qixia Pagoda', size: 'h', paper: '#9ed0c8', parts: 1298, run: 'pagoda-BQ1opus', time: '38 minutes', cost: '$8.22',
+  { id: 'pagoda', name: 'Qixia Pagoda', size: 'h', paper: '#9ed0c8', parts: 1298, time: '38 minutes', cost: '$8.22',
     ask: 'An old wooden pagoda of five storeys, eight-sided or six-sided, each storey with a ring of upturned eaves, smaller toward the top. A golden spire, a name board over the door, a stone terrace with steps and railings, a pine, a stone lantern and a minifigure or two.', yaw: 30, pitch: 9 },
-  { id: 'castle', name: 'Griffin Castle', size: 'w', paper: '#b9d99a', parts: 3567, run: 'castle-BS1opus', time: '80 minutes', cost: '$14.63',
+  { id: 'castle', name: 'Griffin Castle', size: 'w', paper: '#b9d99a', parts: 3567, time: '80 minutes', cost: '$14.63',
     ask: 'A large medieval castle: walls you can walk along, four corner towers, a gatehouse with a drawbridge on a crank and an iron portcullis. Inside, a three-storey keep, a smithy, a stable and a well. A moat all round, flags on the towers, at least twelve minifigures and a horse.', yaw: 30, pitch: 17 },
-  { id: 'ramen', name: 'Ramen shop', paper: '#e8705a', parts: 1017, run: 'ramenshop-BO1opus', time: '46 minutes', cost: '$10.62',
+  { id: 'ramen', name: 'Ramen shop', paper: '#e8705a', parts: 1017, time: '46 minutes', cost: '$10.62',
     ask: 'A two-storey wooden ramen shop: a cloth curtain with the word for ramen on it, a menu board, two red lanterns, a counter with stools and an open kitchen. The owner’s room upstairs has a balcony with washing on it. The roof comes off. A bicycle outside, and four minifigures.', yaw: 30, pitch: 14 },
-  { id: 'cabin', name: 'Winter cabin', paper: '#bcd9ee', parts: 1081, run: 'wintercabin-BK1opus', time: '43 minutes', cost: '$8.05',
+  { id: 'cabin', name: 'Winter cabin', paper: '#bcd9ee', parts: 1081, time: '43 minutes', cost: '$8.05',
     ask: 'A log cabin on a snowy hillside: a stone chimney, snow on the roof, warm light in the windows. Pines with snow on them, a frozen pond with a skater, a snowman, a sledge and a stack of firewood. The roof comes off.', yaw: 30, pitch: 16 },
 ];
 for (const w of WALL) {
@@ -256,7 +256,7 @@ const told = () => { const k = cur.stepAt(+range.value), n = cur.head.steps.leng
 async function open(w) {
   box.style.setProperty('--paper', w.paper); box.style.setProperty('--c', w.ink || 'inherit');
   $('#v-name').textContent = w.title || w.name; $('#v-ask').textContent = w.ask; $('#v-note').textContent = `The request, shortened and translated from Chinese.${w.note || ''}`; $('#v-facts').textContent = `${num(w.parts)} parts, ${w.time}, ${w.cost}`;
-  $('#v-file').href = `${REPO}/raw/main/research/dogfood/stageL/${w.run}/out.mpd`;
+  $('#v-file').href = `${REPO}/raw/main/docs/assets/models/${w.model || w.id}.mpd`;
   const wait = $('#v-wait'); wait.hidden = false; wait.textContent = 'Fetching the parts…'; $('#v-canvas').classList.add('loading');
   box.showModal(); document.documentElement.style.overflow = 'hidden'; playing = 0; $('#v-play').textContent = 'Build it'; range.value = 1; step.textContent = '';
   view ||= new Stage($('#v-canvas'), {
@@ -325,11 +325,11 @@ const THEMES = [
     plate: '1b2a34*11 646464*9 969696*8 b40000*5 f4f4f4*4 fac80a*3 00852b*1 d7ba8c*1 1e5aa8*1 5f3109*1 635f52*1 fcfcfc*1 19325a*1 a5ca18*1' },
 ];
 const MORE = [
-  { id: 'firestation', title: 'Fire station', paper: '#22346b', ink: '#f5efe1', parts: 779, run: 'trial-city-CF1opus', time: '29 minutes', cost: '$7.39',
+  { id: 'firestation', title: 'Fire station', paper: '#22346b', ink: '#f5efe1', parts: 779, time: '29 minutes', cost: '$7.39',
     ask: 'Build a fire station in the style of LEGO City: two storeys, a fire engine in the garage that can drive out, a stretch of street and pavement in front, and a few firefighters.', yaw: 32, pitch: 16 },
-  { id: 'tower', title: 'Sather Tower', paper: '#22346b', ink: '#f5efe1', parts: 332, run: 'trial-architecture-CF1opus', time: '31 minutes', cost: '$7.96',
+  { id: 'tower', title: 'Sather Tower', paper: '#22346b', ink: '#f5efe1', parts: 332, time: '31 minutes', cost: '$7.96',
     ask: 'Build a miniature of Sather Tower, the Berkeley campanile, in the style of LEGO Architecture, with a base and a name plate.', yaw: 30, pitch: 10 },
-  { id: 'train', title: 'Freight train', paper: '#22346b', ink: '#f5efe1', parts: 387, run: 'trial-trains-CF1opus', time: '25 minutes', cost: '$11.36',
+  { id: 'train', title: 'Freight train', paper: '#22346b', ink: '#f5efe1', parts: 387, time: '25 minutes', cost: '$11.36',
     ask: 'Build a freight train in the style of LEGO City: an engine and two wagons, on a piece of track with straights and curves. It has to run on the track.', yaw: 30, pitch: 24 },
 ];
 const themes = $('#theme-picks'), shot = $('#theme-shot');
