@@ -4,6 +4,20 @@ title: "Projects"
 permalink: /projects/
 author_profile: true
 feature_row:
+  - image_path: projects/brickcad/thumbnail.jpg
+    alt: "LEGO models designed by agents, with a train running round them"
+    title: "brickcad"
+    excerpt: |
+      **Yuezhou Hu**
+
+      A LEGO CAD made for agents. Claude Code or Codex picks real parts, joins them the way they really join, turns the
+      crank to see that it works, and hands back the model, step-by-step instructions and a parts list. Eight skills,
+      distilled from 2,710 official sets, teach it how LEGO builds each theme.
+
+      [[Code]](https://github.com/yuezhouhu/brickcad)
+    url: "/projects/brickcad/"
+    btn_label: "Project page"
+    btn_class: "btn--info"
   - image_path: projects/fast-diffusion-attention/thumbnail.png
     alt: "The block diffusion attention mask"
     title: "Fast Diffusion Attention"

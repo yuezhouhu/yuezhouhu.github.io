@@ -1,0 +1,256 @@
+---
+layout: null
+title: "brickcad"
+permalink: /projects/brickcad/
+excerpt: "A LEGO CAD made for agents: ask for a model, build what comes back."
+---
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>brickcad: LEGO CAD for agents</title>
+<meta name="description" content="Ask Claude Code or Codex for a LEGO model. brickcad gives it real parts, real joints and gears that turn, and hands you the model, the instructions and a parts list.">
+<meta name="theme-color" content="#f8bc2e">
+<link rel="canonical" href="https://yuezhouhu.github.io/projects/brickcad/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="brickcad: ask for a LEGO model, build what comes back">
+<meta property="og:description" content="A LEGO CAD made for agents: real parts, real joints, gears that turn, instructions and a parts list.">
+<meta property="og:url" content="https://yuezhouhu.github.io/projects/brickcad/">
+<meta property="og:image" content="https://yuezhouhu.github.io/images/projects/brickcad/img/social.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/images/projects/brickcad/img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/images/projects/brickcad/fonts/nunito-black.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/images/projects/brickcad/fonts/nunito-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/images/projects/brickcad/site.css">
+<script type="module" src="/images/projects/brickcad/site.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+
+<header class="hero paper" style="--paper:#f8bc2e">
+  <nav class="nav wrap" aria-label="Page">
+    <a class="brand" href="#top" id="top"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="5" fill="#c8102e"/><g fill="#e4382f" stroke="#8f0a1e" stroke-width="1.4"><circle cx="12.5" cy="12.5" r="6"/><circle cx="27.5" cy="12.5" r="6"/><circle cx="12.5" cy="27.5" r="6"/><circle cx="27.5" cy="27.5" r="6"/></g></svg>brickcad</a>
+    <div class="links">
+      <a href="#showcase">Showcase</a><a href="#themes">Themes</a><a href="#mechanisms">Mechanisms</a><a href="#agents">For agents</a><a href="#install">Install</a>
+    </div>
+    <a class="btn small" href="https://github.com/yuezhouhu/brickcad"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8"/></svg>GitHub</a>
+  </nav>
+  <div class="hero-text wrap">
+    <h1>Ask for a LEGO<sup>®</sup> model. Build what comes back.</h1>
+    <p>brickcad is a CAD made for agents. Claude Code or Codex picks real parts, joins them the way they really join, turns the crank to see that it works, then hands you the model, the instructions and a parts list.</p>
+    <div class="ask">
+      <div class="ask-box"><span class="ask-label">Paste this to your agent</span><code id="prompt">Clone github.com/yuezhouhu/brickcad and set it up for this project. Then design me a windmill with a hand crank.</code></div>
+      <button class="btn" data-copy="#prompt">Copy</button>
+    </div>
+  </div>
+  <div class="hero-film">
+    <video id="film" muted loop playsinline preload="none" poster="/images/projects/brickcad/img/hero.webp" data-small="/images/projects/brickcad/img/hero-small.webp" width="2560" height="1440" aria-label="Twelve brick models on yellow paper. A train runs round them while a windmill, a Ferris wheel, a carousel and a mechanical bird turn."></video>
+    <p class="film-note wrap"><span>Every model here was designed by an agent from a request of a few sentences. The wheels turn because their gears do.</span><button class="film-stop" id="filmstop" aria-pressed="false">Pause</button></p>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="build paper" id="build" style="--paper:#8fc7e8" aria-label="One model, from the request to the crank">
+  <div class="stage">
+    <canvas id="build-canvas" aria-label="The windmill, put together part by part as you scroll. Drag to turn it round."></canvas>
+    <div class="build-text wrap">
+      <article data-from="0">
+        <h2>It starts with a sentence or two.</h2>
+        <blockquote>“Design me a windmill for my desk. Turn the handle at the back and the four sails turn, about three turns of the handle to one of the sails. The mill should look like a small house, with a door, windows and a pointed roof. 18 to 25 cm tall, 200 parts at most.”</blockquote>
+        <p class="quiet">The whole request, translated from Chinese. Scroll to see what came of it.</p>
+      </article>
+      <article data-from="0.1">
+        <h2>The agent picks real parts.</h2>
+        <p>They come from the LDraw library, more than 24,000 of them, each in colours LEGO has made it in. A part goes where a stud, an axle or a pin will hold it.</p>
+      </article>
+      <article data-from="0.42">
+        <h2>It asks where things fit.</h2>
+        <p>Which way does an 8-tooth gear go onto that shaft, and how far can it slide?</p>
+        <pre class="call"><b>seats</b>(part="3647", onto=["p100"])
+<i>{"joints": 1, "kinds": {"axle": 1},
+ "slide": [[-72.0, -8.0]]}</i></pre>
+      </article>
+      <article data-from="0.7">
+        <h2>The order works for hands, too.</h2>
+        <p>A model can be perfect and still be impossible to put together. So every part is tried on its way in, step by step.</p>
+        <pre class="call"><b>assembly_check</b>()
+<i>{"says": "it can be built in the order as given"}</i></pre>
+      </article>
+      <article data-from="0.955">
+        <h2>Then it turns the crank. So can you.</h2>
+        <p>Three turns here, one turn up there: 8 teeth driving 24. The kernel turned it all the way round and nothing touched.</p>
+        <div class="crank-row"><div class="crank" id="build-crank" aria-label="Turn the windmill's handle"></div>
+          <p class="run"><strong>176 parts</strong>21.8 cm tall<br>24 minutes, 30 tool calls<br>$5.05 of Claude Opus 5.5</p></div>
+      </article>
+    </div>
+    <p class="count" aria-hidden="true"><b id="count">0</b> of 176 parts</p>
+  </div>
+</section>
+
+<section class="paper show" id="showcase" style="--paper:#fbf6ea">
+  <div class="wrap">
+    <h2>One request each.</h2>
+    <p class="lead">These are the files as the agent saved them. Open one to turn it round, watch it go together and download it.</p>
+    <div class="wall" id="wall"></div>
+  </div>
+</section>
+
+<section class="paper themes" id="themes" style="--paper:#22346b">
+  <div class="wrap">
+    <h2>It has studied the real sets.</h2>
+    <p class="lead">Eight skills teach your agent how LEGO builds each theme: the proportions, the colours, the favourite parts, the techniques. They come from the parts lists of 2,710 official sets and from official models measured part by part. Name a theme and the agent reads up on it before the first brick.</p>
+    <div class="picks" id="theme-picks" role="tablist" aria-label="Themes"></div>
+    <div class="theme" role="tabpanel" aria-live="polite">
+      <div class="theme-shot"><img id="theme-shot" width="1500" height="1200" alt=""><button class="btn" id="theme-open" type="button">Turn it round</button></div>
+      <div class="theme-says">
+        <p class="theme-n"><b id="theme-sets"></b> <span id="theme-years"></span></p>
+        <ul id="theme-rules"></ul>
+        <div class="plate" id="theme-plate" role="img"></div>
+        <p class="quiet" id="theme-from"></p>
+        <p id="theme-made"></p>
+        <p><a id="theme-skill" href="https://github.com/yuezhouhu/brickcad/tree/main/skills">Read the whole skill</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="paper lab" id="mechanisms" style="--paper:#a5d9c4">
+  <div class="wrap lab-grid">
+    <div class="lab-head">
+      <h2>These are not animations.</h2>
+      <p class="lead">Nobody keyframed them. brickcad reads the joints and the gear teeth, works out what can move, and turns it until two parts would touch. Take the crank.</p>
+      <div class="picks" id="picks" role="tablist" aria-label="Mechanisms"></div>
+    </div>
+    <div class="lab-stage" role="tabpanel" aria-live="off">
+      <canvas id="lab-canvas" aria-label="The mechanism. Drag to turn it round."></canvas>
+      <div class="lab-panel">
+        <div class="crank" id="lab-crank" aria-label="Turn the handle"></div>
+        <div class="lab-says"><p id="lab-what"></p><p class="kernel" id="lab-kernel"></p>
+          <div class="lab-tools"><button class="chip" id="xray" aria-pressed="false">See the works</button><span id="lab-motions"></span></div><p class="quiet" id="lab-gear"></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="paper studio" id="studio" style="--paper:#c9b8ea">
+  <div class="wrap studio-grid">
+    <div><h2>Take over whenever you like.</h2>
+      <p class="lead">The model your agent is working on is open in your browser. Pick a part to move it, turn it, recolour it or take it out. Play the building back and set the mechanism going. You and the agent take turns, and it sees what you changed.</p></div>
+    <img src="/images/projects/brickcad/img/studio.webp" width="2000" height="1194" loading="lazy" alt="brickcad studio: a ramen shop on a wooden desk, with its 185 building steps, the parts list and buttons to select, measure and cut it open.">
+  </div>
+</section>
+
+<section class="paper agents" id="agents" style="--paper:#16181d">
+  <div class="wrap">
+    <h2>An agent can’t feel a stud click. So it asks.</h2>
+    <p class="lead">brickcad answers over MCP, in numbers and plain words. These are real calls on models from this page, the replies shortened.</p>
+    <div class="qa">
+      <div class="questions" id="questions" role="tablist" aria-label="Questions an agent asks" aria-orientation="vertical"></div>
+      <div class="answer" role="tabpanel" id="answer" tabindex="0"></div>
+    </div>
+    <h3 class="tools-head">120 tools, one kernel behind them</h3>
+    <p class="tool-says" id="tool-says" aria-live="polite">Point at a tool to see what it does.</p>
+    <ul class="tools" id="tools"></ul><button class="btn tools-more" type="button">Show all 120</button>
+  </div>
+</section>
+
+<section class="paper town" id="scale" style="--paper:#2f7fae">
+  <div class="wrap town-text">
+    <h2>Then ask for a town.</h2>
+    <p class="lead">One agent drew the plots, six took a building each, and one brought it all together: 20,189 parts and 229 minifigures, on a board a metre and a half long.</p>
+  </div>
+  <div class="town-film"><video id="town" muted loop playsinline preload="none" poster="/images/projects/brickcad/img/seaside.webp" data-small="/images/projects/brickcad/img/seaside-small.webp" width="1920" height="1080" aria-label="A slow flight over a seaside town of 20,189 bricks: a pier with a lighthouse, a beach with parasols and six different buildings."></video></div>
+</section>
+
+<section class="paper campus" style="--paper:#c9dcbd">
+  <div class="wrap campus-text">
+    <h2>Ten agents built a campus.</h2>
+    <p class="lead">It is 1.8 metres long and would weigh 32 kilos. Asked whether it all holds, the kernel weighs 100,779 studs in about a second and points at the 14 bits a poke would knock loose.</p>
+  </div>
+  <picture><source media="(max-width: 760px)" srcset="/images/projects/brickcad/img/campus-small.webp"><img src="/images/projects/brickcad/img/campus.webp" width="2400" height="1350" loading="lazy" alt="A university campus in bricks: eight buildings round a lawn with bunting, a school bus, a bicycle shed, trees and students."></picture>
+  <pre class="call"><b>sturdiness</b>()
+<i>{"grade": "holds", "parts": 29788,
+ "mass_kg": 32.385, "studs": 100779,
+ "places": {"falls_apart": 0, "weak": 0,
+            "a_poke_opens": 14}, …}</i></pre>
+</section>
+
+<section class="paper real" id="real" style="--paper:#ece5d8">
+  <div class="wrap">
+    <h2>Now with real bricks.</h2>
+    <p class="lead">Every model comes with a list you can order from and a book you can follow.</p>
+  </div>
+  <img class="knoll" src="/images/projects/brickcad/img/knoll.webp" width="2400" height="1350" loading="lazy" alt="All 195 parts of the orange sports car, sorted by colour and laid out in rows beside the finished car.">
+  <div class="wrap goods">
+    <div><h3>Instructions</h3><p>A picture for every step, new parts highlighted, with a parts box. As a web page and as a PDF.</p></div>
+    <div><h3>Parts list</h3><p>A BrickLink wanted list or a CSV. It says when a part was never made in the colour you picked.</p></div>
+    <div><h3>Stickers</h3><p>Shop signs and race numbers on an A4 sheet, ready to print at true size.</p></div>
+    <div><h3>The file</h3><p>Plain LDraw. Open it in BrickLink Studio, LDCad or LeoCAD and carry on by hand.</p></div>
+  </div>
+</section>
+
+<section class="paper proof" style="--paper:#f5a58d">
+  <div class="wrap proof-grid">
+    <div><h2>Tested on LEGO’s own sets.</h2>
+      <p class="lead">A CAD that says “fits” had better be right. We run the kernel over the LDraw Official Model Repository and count.</p>
+      <p><a class="link" href="https://github.com/yuezhouhu/brickcad/blob/main/docs/reference/measurements.md">All the measurements, the misses included</a></p></div>
+    <dl>
+      <div><dt>1,802</dt><dd>official models open, save and open again with nothing lost</dd></div>
+      <div><dt>97.5%</dt><dd>of parts taken out of a set: the place LEGO’s designers chose is among the places brickcad offers</dd></div>
+      <div><dt>99.1%</dt><dd>of parts nudged out of place on purpose get caught</dd></div>
+      <div><dt>97.4%</dt><dd>of 2,321 gear meshes in those sets turn when asked to</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="paper install" id="install" style="--paper:#f8bc2e">
+  <div class="wrap install-grid">
+    <div>
+      <h2>Set it up, then just ask.</h2>
+      <p class="lead">You need Python 3.12 or later, on a Mac or on Linux. The part libraries are about 780 MB.</p>
+      <div class="tabs" role="tablist" aria-label="Your agent"><button role="tab" aria-selected="true" data-client="claude">Claude Code</button><button role="tab" aria-selected="false" data-client="codex">Codex</button></div>
+    </div>
+    <div class="term"><button class="btn small" data-copy="#commands">Copy</button>
+<pre id="commands"><span class="c"># the code</span>
+git clone https://github.com/yuezhouhu/brickcad
+cd brickcad
+<span class="c"># the part libraries, into data/</span>
+scripts/bootstrap.sh
+<span class="c"># its own Python</span>
+uv venv --python 3.13 .venv
+uv pip install --python .venv/bin/python -e .
+<span class="c"># tell <span data-client-name>Claude Code</span>, in the folder where you want your models</span>
+.venv/bin/brickcad setup<span data-client-flag></span> --target ~/my-models --apply</pre></div>
+  </div>
+  <div class="wrap faq">
+    <details><summary>What does a model cost?</summary><p>brickcad is free. You pay for your agent. The models on this page took a quarter of an hour to two hours and $5 to $15 each at API prices; the town came to $141.</p></details>
+    <details><summary>Can I work on it myself?</summary><p>Yes. <code>brickcad studio model.mpd</code> opens any model in your browser, with or without an agent.</p></details>
+    <details><summary>Can I start from a model I have?</summary><p>Yes. It opens LDraw files (.ldr, .mpd) and unencrypted Studio files (.io), and writes back every line it did not touch.</p></details>
+    <details><summary>Which agents does it work with?</summary><p>Claude Code and Codex have a setup command. Anything else that speaks MCP can start <code>brickcad mcp</code>. There is a Python API too.</p></details>
+    <details><summary>Will it really stand up?</summary><p>brickcad checks collisions, balance, how well each joint holds and whether every part can be put in. It does not replace building it: friction and old bricks have their own ideas.</p></details>
+  </div>
+</section>
+
+</main>
+
+<footer class="paper" style="--paper:#16181d">
+  <div class="wrap foot">
+    <p class="foot-brand">brickcad</p>
+    <p><a href="https://github.com/yuezhouhu/brickcad">GitHub</a> <a href="https://github.com/yuezhouhu/brickcad#readme">README</a> <a href="https://github.com/yuezhouhu/brickcad/tree/main/skills">Skills</a> <a href="https://github.com/yuezhouhu/brickcad/blob/main/docs/reference/capabilities.md">Reference</a></p>
+    <p class="small">Parts: <a href="https://www.ldraw.org">LDraw.org</a> Parts Library, CC BY 4.0 and CCAL 2.0. Connection data: LDCad Shadow Library by Roland Melkert and contributors, CC BY-SA 4.0. 3D on this page: three.js. Type: Nunito and JetBrains Mono, SIL OFL. <a href="/images/projects/brickcad/LICENSES.txt">Licences</a></p>
+    <p class="small">LEGO® is a trademark of the LEGO Group, which does not sponsor, authorise or endorse this project. Star Wars is a trademark of Lucasfilm Ltd.</p>
+  </div>
+</footer>
+
+<dialog id="viewer" class="paper" aria-labelledby="v-name">
+  <canvas id="v-canvas" aria-label="The model. Drag to turn it round."></canvas>
+  <button class="btn small v-close" id="v-close">Close</button>
+  <div class="v-text"><h2 id="v-name"></h2><p id="v-ask"></p><p class="quiet" id="v-note">The request, shortened and translated from Chinese.</p><p class="v-facts" id="v-facts"></p>
+    <a class="btn small" id="v-file">Download .mpd</a></div>
+  <div class="v-bar"><button class="btn small" id="v-play">Build it</button><input type="range" id="v-range" min="0" max="1" step="0.0005" value="1" aria-label="How much is built"><output id="v-step"></output></div>
+  <p class="v-wait" id="v-wait">Fetching the parts…</p>
+</dialog>
+</body>
+</html>
