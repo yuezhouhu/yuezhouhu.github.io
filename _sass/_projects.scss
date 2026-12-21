@@ -1,6 +1,18 @@
 /* ==========================================================================
-   PROJECT LIST (_pages/projects.md, a feature row of the theme)
+   PROJECT LIST (homepage and Projects page)
    ========================================================================== */
+
+/* Match the archive width and paragraph spacing inside the homepage layout. */
+.page__content > .feature__wrapper {
+  @include breakpoint($large) {
+    // Extend the 7.5-column text area into the two columns reserved by .page.
+    margin-right: -1 * span(2 of 7.5 wide);
+  }
+
+  p {
+    margin-top: 1em;
+  }
+}
 
 /* Thumbnails in a thin frame (the margins, if any, are part of the images in /images/projects/) */
 .feature__item--left .archive__item-teaser {
@@ -15,10 +27,12 @@
 /* Align the title with the top of the thumbnail */
 .feature__item--left .archive__item-title {
   margin-top: 0;
+  padding-bottom: 0;
 }
 
-/* The theme underlines the links of archive pages, buttons included */
-.archive .btn {
+/* Both page layouts underline links, including buttons */
+.archive .btn,
+.feature__item--left .btn {
   text-decoration: none;
 }
 

@@ -19,19 +19,6 @@ My research interests spans a couple of topics in **efficient machine learning**
 - Large Reasoning Model
 - Dynamic Sparse Training
 
-# Selected Projects
-- **brickcad** [[Code]](https://github.com/yuezhouhu/brickcad) [[Project page]](/projects/brickcad/)
-
-  **Yuezhou Hu**
-
-  An open-source CAD tool that lets AI agents design LEGO models, check that the pieces fit, and generate step-by-step building instructions.
-
-- **Fast Diffusion Attention** [[Code]](https://github.com/yuezhouhu/fast-diffusion-attention) [[Project page]](/projects/fast-diffusion-attention/)
-
-  **Yuezhou Hu**, Kurt Keutzer, Chenfeng Xu
-
-  FlashAttention-2 and FlashAttention-3 kernels that speed up training for block diffusion language models by skipping fully masked tiles.
-
 # Selected Publications
 - **Residual Context Diffusion Language Models** [[arXiv]](https://arxiv.org/abs/2601.22954) [[Code]](https://github.com/yuezhouhu/residual-context-diffusion) [[Project page]](https://yuezhouhu.github.io/projects/residual-context-diffusion/) [[Models]](https://huggingface.co/collections/yuezhouhu/residual-context-diffusion)
 
@@ -56,6 +43,11 @@ My research interests spans a couple of topics in **efficient machine learning**
   **Yuezhou Hu**, Kang Zhao, Weiyu Huang, Jianfei Chen, Jun Zhu
 
   International Conference on Machine Learning (ICML), 2024
+
+# Selected Projects
+
+{% assign selected_projects = site.data.projects | where: "selected", true %}
+{% include feature_row type="left" items=selected_projects %}
 
 # Contact
 
