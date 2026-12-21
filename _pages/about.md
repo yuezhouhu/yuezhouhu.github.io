@@ -19,18 +19,25 @@ My research interests spans a couple of topics in **efficient machine learning**
 - Large Reasoning Model
 - Dynamic Sparse Training
 
+# Selected Projects
+- **brickcad** [[Code]](https://github.com/yuezhouhu/brickcad) [[Project page]](/projects/brickcad/)
+
+  **Yuezhou Hu**
+
+  An open-source CAD tool that lets AI agents design LEGO models, check that the pieces fit, and generate step-by-step building instructions.
+
+- **Fast Diffusion Attention** [[Code]](https://github.com/yuezhouhu/fast-diffusion-attention) [[Project page]](/projects/fast-diffusion-attention/)
+
+  **Yuezhou Hu**, Kurt Keutzer, Chenfeng Xu
+
+  FlashAttention-2 and FlashAttention-3 kernels that speed up training for block diffusion language models by skipping fully masked tiles.
+
 # Selected Publications
 - **Residual Context Diffusion Language Models** [[arXiv]](https://arxiv.org/abs/2601.22954) [[Code]](https://github.com/yuezhouhu/residual-context-diffusion) [[Project page]](https://yuezhouhu.github.io/projects/residual-context-diffusion/) [[Models]](https://huggingface.co/collections/yuezhouhu/residual-context-diffusion)
 
   **Yuezhou Hu**\*, Harman Singh\*, Monishwaran Maheswaran\*, Haocheng Xi, Coleman Hooper, Jintao Zhang, Aditya Tomar, Michael W. Mahoney, Sewon Min, Mehrdad Farajtabar, Kurt Keutzer, Amir Gholami, Chenfeng Xu
   
   International Conference on Machine Learning (ICML), 2026
-
-- **Arbitrage: Efficient Reasoning via Advantage-Aware Speculation** [[arXiv]](https://arxiv.org/abs/2512.05033) [[Project page]](https://github.com/SqueezeAILab/Arbitrage)
-
-  Monishwaran Maheswaran\*, Rishabh Tiwari\*, **Yuezhou Hu**\*, Kerem Dilmen, Coleman Hooper, Haocheng Xi, Nicholas Lee, Mehrdad Farajtabar, Michael Mahoney, Kurt Keutzer, Amir Gholami
-  
-  Preprint
 
 - **AdaSPEC: Selective Knowledge Distillation for Efficient Speculative Decoders** [[arXiv]](https://arxiv.org/abs/2510.19779) [[OpenReview]](https://openreview.net/forum?id=zNLlglSOwD) [[Project page]](https://github.com/yuezhouhu/adaspec)
 
